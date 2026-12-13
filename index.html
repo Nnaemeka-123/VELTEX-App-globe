@@ -384,6 +384,17 @@ html.kb #app.imm #main{bottom:0}
 
 #bottom button.lvtab{flex-direction:column;gap:2px}
 .lvp{font-size:9px;font-weight:800;line-height:12px;padding:0 6px;border:1.5px solid #2aa8ff;border-radius:99px;color:#fff;letter-spacing:.05em;box-shadow:0 0 6px rgba(42,168,255,.55)}
+
+.card.sugc{background:var(--bg);display:flex;align-items:center}
+.sugin{width:100%;padding-bottom:40px}
+.sugt{font-size:24px;font-weight:800;padding:0 18px 16px}
+.sugrow{display:flex;gap:12px;overflow-x:auto;padding:0 18px;scrollbar-width:none;scroll-snap-type:x proximity}.sugrow::-webkit-scrollbar{display:none}
+.sugu{flex:none;width:170px;border:1px solid var(--bd);border-radius:16px;padding:18px 10px;text-align:center;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:4px}
+.sugu .sugn{font-size:17px;font-weight:800;margin-top:8px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sugu .sugh{color:var(--mu);font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.sugb{margin-top:10px;background:#eff3f4;color:#0f1419;font-weight:800;font-size:15px;border-radius:99px;padding:9px 22px}
+.sugs{color:var(--mu);font-size:13px;margin-top:6px}
+.sugm{display:block;color:#1d9bf0;font-size:17px;padding:20px 18px 0;cursor:pointer}
 </style>
 </head>
 <body>
@@ -582,7 +593,7 @@ function render(){try{trkSelf()}catch(e){}const u=me();if(!u)return;
  $('#bottom').innerHTML=`<button data-a="tab" data-id="home" class="${act_==='home'?'on':''}">${ic('home',26)}</button>
  <button data-a="tab" data-id="live" class="lvtab ${act_==='live'?'on':''}">${ic('live',22)}<span class="lvp">LIVE</span></button>
  <button class="pl" data-a="compose">${ic('plus',22)}</button>
- <button data-a="tab" data-id="msgs" class="${act_==='msgs'?'on':''}">${ic('mail',26)}${mc?`<span class="cnt">${mc}</span>`:''}</button>
+ <button data-a="tab" data-id="msgs" class="${act_==='msgs'?'on':''}">${msgIc(26)}${mc?`<span class="cnt">${mc}</span>`:''}</button>
  <button data-a="tab" data-id="me" class="${act_==='me'?'on':''}">${ic('user',26)}</button>`;
  const V={home:rHome,live:rLive,msgs:rMsgs,chat:rChat,me:()=>rProfile(u.id),profile:()=>rProfile(view.id),post:rPost,notifs:rNotifs,settings:rSettings,monet:rMonet,edit:rEdit,admin:rAdmin,search:rSearch,verify:rVerify,install:rInstall,tag:rTag,sound:rSound,wallet:rWallet,boost:rBoost,payout:rPayout,orders:rOrders,connect:rConnect,newad:rNewAd,ai:rAI,ulist:rUlist,community:rCommunity,cupd:rCupd};
  try{(V[view.n]||rHome)()}catch(e){console.error(e);m.innerHTML='<div class="empty" style="padding-top:30%">Something went wrong on this screen.<br><br><button class="btn" data-a="tab" data-id="home">Go to Home</button></div>'}
@@ -644,7 +655,7 @@ let sio,pio;
 function rHome(){const m=$('#main');m.className='nofx';const f=view.f||'fy';
  if(f==='mk'){m.className='';return rMarket()}if(f==='tr'){m.className='';return rTrending()}if(f==='ads'){m.className='';return rAdsTab()}if(f==='st'){m.className='';return rStatusTab()}if(f==='cm'){m.className='';return rComm()}
  const ps=feedList(f),ev=Math.max(1,S.settings.adEvery||3),PAGE=10,lives=f==='fy'?S.posts.filter(p=>p.live&&!p.liveEnded&&Date.now()-p.ts<4*36e5&&p.uid!==sess.cur&&U(p.uid)&&!U(p.uid).banned):[];let shown=0,endAd=false,li=0;
- const chunk=(upto)=>{let h='';const end=Math.min(ps.length,Math.max(shown+PAGE,upto||0));for(let i=shown;i<end;i++){h+=card(ps[i]);if(f==='fy'&&lives[li]&&(i===0||(i+1)%6===0))h+=liveCard(lives[li++]);if(f==='fy'&&(i+1)%ev===0)h+=sponsoredCard()}shown=end;if(shown>=ps.length&&f==='fy'&&ps.length%ev!==0&&!endAd){endAd=true;h+=sponsoredCard()}return h};
+ const chunk=(upto)=>{let h='';const end=Math.min(ps.length,Math.max(shown+PAGE,upto||0));for(let i=shown;i<end;i++){h+=card(ps[i]);if(f==='fy'&&lives[li]&&(i===0||(i+1)%6===0))h+=liveCard(lives[li++]);if(f==='fy'&&(i===3||(i>3&&(i-3)%15===0)))h+=sugCard();if(f==='fy'&&(i+1)%ev===0)h+=sponsoredCard()}shown=end;if(shown>=ps.length&&f==='fy'&&ps.length%ev!==0&&!endAd){endAd=true;h+=sponsoredCard()}return h};
  if(!view.pid&&!view.fresh&&LASTFEED&&LASTFEED.f===f&&Date.now()-LASTFEED.at<30*60000){view.pid=LASTFEED.pid;RES={pid:LASTFEED.pid,t:LASTFEED.t}}
  const want=view.pid?ps.findIndex(p=>p.id===view.pid)+1:0;let h=chunk(want);
  if(!ps.length&&cloud&&!syncStat.at)h='<div class="skl"><i style="width:40%"></i><i style="width:85%"></i><i style="width:65%"></i></div>';else if(!ps.length)h=`<div class="empty" style="padding-top:35%">${f==='sub'?'Subscribe to creators to see their posts here.':'No posts yet.'}<br><br><button class="btn" data-a="compose">Create the first post</button></div>`;
@@ -795,7 +806,7 @@ function rProfile(id){const u=U(id),m=me(),box=$('#main');if(!u||(u.banned&&!m.i
  let ps;if(pt==='posts')ps=S.posts.filter(p=>p.uid===id&&!p.comm);else if(pt==='reposts')ps=S.posts.filter(p=>p.reposts.includes(id));else if(pt==='pins')ps=(u.pins||[]).map(P_).filter(x=>x&&x.uid===id);else if(pt==='saved'&&self)ps=S.posts.filter(p=>sv(u).includes(p.id));else ps=S.posts.filter(p=>p.likes.includes(id));
  ps=ps.slice().sort((a,b)=>b.ts-a.ts);const pinList=pt==='posts'?(u.pins||[]).map(P_).filter(x=>x&&x.uid===id):[];if(pinList.length)ps=ps.filter(p=>!pinList.includes(p));
  box.innerHTML=`<div class="hero" data-a="viewpic" data-id="${u.id}|c" ${u.cover?`style="background:url(${u.cover}) center/cover"`:''}></div><div class="ph"><div class="row" style="align-items:flex-end;justify-content:space-between"><span data-a="${liveOf(u.id)?'joinlive':'avatap'}" data-id="${liveOf(u.id)||u.id}" class="${liveOf(u.id)?'livering ':''}${(S.statuses||[]).some(x=>x.uid===u.id&&Date.now()-x.ts<864e5)?'string'+((S.statuses||[]).filter(x=>x.uid===u.id&&Date.now()-x.ts<864e5).every(x=>(x.views||[]).includes(sess.cur)||x.uid===sess.cur)?' seen':''):''}" style="display:inline-block;border-radius:50%">${avd(u,84)}${liveOf(u.id)?'<span class="livepill">LIVE</span>':''}</span><div class="row" style="padding-bottom:6px">${self?`<button class="ib" style="border:1px solid var(--bd)" data-a="profmenu" aria-label="More">${ic('more',20)}</button>${S.settings.boostOn?'<button class="btn blue sm" data-a="go" data-id="boost">Boost</button>':''}<button class="btn out sm" data-a="go" data-id="edit">Edit profile</button><button class="ib" data-a="go" data-id="settings">${ic('gear')}</button>`:`<button class="ib" style="border:1px solid var(--bd)" data-a="chat" data-id="${u.id}">${ic('mail',20)}</button><button class="ib" style="border:1px solid var(--bd)" data-a="giftto" data-id="${u.id}">${ic('gift',20)}</button><button class="btn ${sub?'out':''} sm" data-a="sub" data-id="${u.id}">${sub?'Subscribed':(u.reqs||[]).includes(sess.cur)?'Requested':isPriv(u)?'Request':'Subscribe'}</button><button class="ib" style="border:1px solid var(--bd)" data-a="uopts" data-id="${u.id}" aria-label="More">${ic('more',20)}</button>`}</div></div>
- <div style="margin-top:8px;font-size:20px">${nameOf(u,20)}</div><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><small>@${esc(u.username)}</small>${!self&&presence(u)?`<small>· ${presence(u)}</small>`:''}</div>}${u.banned?'<div class="tg" style="color:var(--red)">Banned</div>':''}
+ <div style="margin-top:8px;font-size:20px">${nameOf(u,20)}</div><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><small>@${esc(u.username)}</small>${!self&&presence(u)?`<small>· ${presence(u)}</small>`:''}</div>${u.banned?'<div class="tg" style="color:var(--red)">Banned</div>':''}
  ${u.bio?`<div style="margin-top:8px;word-break:break-word">${linkify(esc(u.bio))}</div>`:''}${u.loc&&locText(u.loc)?`<small style="display:flex;align-items:center;gap:4px;margin-top:6px">${ic('pin',14)} ${esc(locText(u.loc))}</small>`:''}${linkChips(u)?`<div>${linkChips(u)}</div>`:''}${self?`<small class="mu" data-a="copyprof" data-id="${u.id}" style="display:block;margin-top:4px;word-break:break-all;color:var(--ac)">${esc(profUrl(u).replace(/^https?:\/\//,''))}</small>`:''}<small style="display:block;margin-top:6px">Joined ${new Date(joinTs(u)).toLocaleDateString(undefined,{month:'long',year:'numeric'})}</small>
  <div class="stat mu"><span data-a="ulist" data-id="${u.id}|subs" style="cursor:pointer"><b>${fnum(st.subs)}</b> subscribers</span><span data-a="ulist" data-id="${u.id}|subd" style="cursor:pointer"><b>${following}</b> subscribed</span><span><b>${fnum(st.views)}</b> views</span></div>${mutLine(u)}
  ${m.isAdmin&&!self?`<div class="box" style="margin:12px 0 0"><b>Admin</b><div class="row" style="flex-wrap:wrap;margin-top:8px"><button class="btn sm" data-a="a-badge" data-id="${u.id}">Badge</button><button class="btn sm ${u.banned?'blue':'red'}" data-a="a-ban" data-id="${u.id}">${u.banned?'Unban':'Ban'}</button><button class="btn out sm" data-a="a-off" data-id="${u.id}">${u.official?'Remove official':'Make official'}</button><button class="btn out sm" data-a="a-chats" data-id="${u.id}">See their chats</button><button class="btn out sm" data-a="chat" data-id="${u.id}">Message</button></div></div>`:''}</div>
@@ -2262,7 +2273,7 @@ const TREND_IMG="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 const trendBanner=()=>`<div class="tbn"><img src="${TREND_IMG}" alt="Build. Code. Earn. The Future is VELTEX" class="tbimg"><button class="tbhit" data-a="explore2" aria-label="Explore More"></button></div>`;
 const liveBanner=()=>`<div class="livebn"><i class="lvl"></i><div class="lbc"><svg viewBox="0 0 120 80" width="132" height="88"><circle cx="60" cy="40" r="9" fill="none" stroke="#fff" stroke-width="6"/><path d="M44 24a23 23 0 0 0 0 32M76 24a23 23 0 0 1 0 32M32 14a40 40 0 0 0 0 52M88 14a40 40 0 0 1 0 52" fill="none" stroke="#e8eef7" stroke-width="6" stroke-linecap="round"/></svg><span class="lpill">LIVE</span></div></div>`;
 function postRender(){try{
- if(view.n==='live'&&!document.querySelector('.livebn')){const m=$('#main');if(m)m.insertAdjacentHTML('afterbegin',liveBanner())}
+ document.querySelectorAll('.livebn').forEach(e=>e.remove());
  const on=document.querySelector('.ftabs button.on'),ft=on&&on.parentElement;if(ft&&!ft._sc){ft._sc=1;ft.scrollLeft=Math.max(0,on.offsetLeft-12)}
  const ap=document.getElementById('app');if(ap)ap.classList.toggle('fillfit',!!(sess.cur&&me()&&me().prefs&&me().prefs.fill));xmasApply()}catch(e){}}
 try{new MutationObserver(()=>postRender()).observe(document.getElementById('main'),{childList:true})}catch(e){}
@@ -2303,6 +2314,14 @@ A.xmasadm=adm(()=>{const s=S.settings.xmas;S.settings.xmas=(s===undefined)?true:
 /* swiping photos in a post never shows a black picture */
 document.addEventListener('scroll',e=>{try{const c=e.target;if(c&&c.classList&&c.classList.contains('car')){const i=Math.round(c.scrollLeft/Math.max(1,c.clientWidth)),s=c.children[i],im=s&&s.querySelector&&s.querySelector('img.mi');if(im&&(!im.getAttribute('src')||(im.complete&&im.naturalWidth===0))){im.removeAttribute('src');hydrate(s)}}}catch(x){}},true);
 document.addEventListener('error',e=>{try{const v=e.target;if(v&&v.tagName==='IMG'&&v.classList&&v.classList.contains('mi')&&!v._rt){v._rt=1;setTimeout(()=>{try{v.removeAttribute('src');hydrate(v.parentElement||v)}catch(x){}},1200)}}catch(x){}},true);
+
+/* ---------- Who to subscribe to ---------- */
+const SUG_SKIP=['u_vbot','u_comm','u_help','u_report','u_news','u_badge'];
+function sugUsers(n=8){const m=me();if(!m)return[];const day=Math.floor(Date.now()/864e5),h=s=>{let x=0;for(const c of s)x=(x*31+c.charCodeAt(0))>>>0;return x%7};
+ return S.users.filter(x=>x.id!==m.id&&x.username&&!x.banned&&!SUG_SKIP.includes(x.id)&&!(x.subs||[]).includes(m.id)).map(x=>({x,s:(x.subs||[]).length+(hasBadge2(x)?40:0)+(x.avatar?10:0)+h(x.id+day)})).sort((a,b)=>b.s-a.s).slice(0,n).map(o=>o.x)}
+function sugCard(){const L=sugUsers(8);if(L.length<2)return'';return `<section class="card sugc"><div class="sugin"><div class="sugt">Who to subscribe to</div><div class="sugrow">${L.map(u=>`<div class="sugu"><span data-a="prof" data-id="${u.id}">${av(u,84)}</span><div class="sugn" data-a="prof" data-id="${u.id}">${nameOf(u,16)}</div><div class="sugh">@${esc(u.username)}</div><button class="sugb" data-a="sub" data-id="${u.id}">Subscribe</button><div class="sugs">${fnum((u.subs||[]).length)} subscribers</div></div>`).join('')}</div><a class="sugm" data-a="sugmore">Show more</a></div></section>`}
+A.sugmore=()=>go('search');
+const msgIc=(s=26)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5c-4.7 0-8.5 3.3-8.5 7.4 0 2 .9 3.8 2.4 5.1-.1 1.2-.6 2.3-1.5 3.3 1.8-.1 3.3-.8 4.4-1.7.9.2 1.8.4 2.8.4 4.7 0 8.5-3.3 8.5-7.4S16.7 3.5 12 3.5z"/></svg>`;
 /* ---------- settings ---------- */
 const SET_T={acct:'Your account',ainfo:'Account information',sec:'Security and account access',priv:'Privacy and safety',noti:'Notifications',disp:'Display and sound',help:'Help Centre'};
 const pref=(u,k,d=true)=>u&&u.prefs&&u.prefs[k]!==undefined?u.prefs[k]:d;
