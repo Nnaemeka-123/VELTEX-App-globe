@@ -356,8 +356,9 @@ html.kb #app.imm #main{bottom:0}
 .lpill{border:3px solid #2aa8ff;border-radius:99px;padding:3px 24px;color:#fff;font-weight:800;font-size:20px;letter-spacing:.06em;box-shadow:0 0 14px rgba(42,168,255,.9),inset 0 0 12px rgba(42,168,255,.6)}
 
 /* back to shining blue badges, one blue underline, no black bars */
-.mbk{position:absolute;inset:0;background-size:cover;background-position:center;filter:blur(26px) brightness(.55);transform:scale(1.25);z-index:0;pointer-events:none}
+.mbk{display:none;position:absolute;inset:0;background-size:cover;background-position:center;filter:blur(26px) brightness(.55);transform:scale(1.25);z-index:0;pointer-events:none}
 .card .cs{position:relative}
+.card .mbk,.cs .mbk{display:block}
 .card img.mi,.cs img.mi{position:relative;z-index:1}
 #app.fillfit .card video.mv,#app.fillfit .card img.mi,#app.fillfit .card .cs img{object-fit:cover!important}
 .pinlbl{display:flex;align-items:center;gap:8px;color:var(--mu);font-size:13px;font-weight:700;padding:12px 14px 0 62px}
@@ -375,10 +376,14 @@ html.kb #app.imm #main{bottom:0}
 .xb .xbig{font-size:54px;animation:xbig .9s ease-out forwards}
 @keyframes xbig{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}25%{opacity:1;transform:translate(-50%,-62%) scale(1.25)}100%{opacity:0;transform:translate(-50%,-110%) scale(1.5)}}
 
-#splash{position:fixed;inset:0;background:#000;z-index:1000;display:flex;align-items:center;justify-content:center;animation:spOut .5s ease 2s forwards;pointer-events:none}
-#splash img{width:130px;height:130px;object-fit:contain;animation:spZoom 2s cubic-bezier(.45,0,.25,1) forwards}
-@keyframes spZoom{0%{transform:scale(.6);opacity:0}30%{opacity:1}48%{transform:scale(1.7)}78%{transform:scale(.92)}100%{transform:scale(1)}}
-@keyframes spOut{to{opacity:0;visibility:hidden}}
+
+
+.subc{gap:12px;padding:14px}
+.subc-t small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px}
+.subc-i svg{width:40px;height:40px}.subc-crown{width:30px;height:23px}
+
+#bottom button.lvtab{flex-direction:column;gap:2px}
+.lvp{font-size:9px;font-weight:800;line-height:12px;padding:0 6px;border:1.5px solid #2aa8ff;border-radius:99px;color:#fff;letter-spacing:.05em;box-shadow:0 0 6px rgba(42,168,255,.55)}
 </style>
 </head>
 <body>
@@ -575,7 +580,7 @@ function render(){try{trkSelf()}catch(e){}const u=me();if(!u)return;
  $('#top').innerHTML=t;$('#app').classList.toggle('imm',view.n==='home'&&!sub&&['fy','sub'].includes(view.f||'fy'));
  const mc=unreadMsgs(),act_=['home','live','msgs','me'].includes(view.n)?view.n:(view.n==='profile'&&view.id===u.id?'me':view.n==='chat'?'msgs':'');
  $('#bottom').innerHTML=`<button data-a="tab" data-id="home" class="${act_==='home'?'on':''}">${ic('home',26)}</button>
- <button data-a="tab" data-id="live" class="${act_==='live'?'on':''}">${ic('live',26)}</button>
+ <button data-a="tab" data-id="live" class="lvtab ${act_==='live'?'on':''}">${ic('live',22)}<span class="lvp">LIVE</span></button>
  <button class="pl" data-a="compose">${ic('plus',22)}</button>
  <button data-a="tab" data-id="msgs" class="${act_==='msgs'?'on':''}">${ic('mail',26)}${mc?`<span class="cnt">${mc}</span>`:''}</button>
  <button data-a="tab" data-id="me" class="${act_==='me'?'on':''}">${ic('user',26)}</button>`;
@@ -786,7 +791,7 @@ function openCrop(file){return new Promise(res=>{const img=new Image();img.onloa
 function rProfile(id){const u=U(id),m=me(),box=$('#main');if(!u||(u.banned&&!m.isAdmin)){box.innerHTML='<div class="empty">This account is unavailable.</div>';return}
  const st=statsOf(u),self=u.id===m.id,sub=u.subs.includes(m.id),pt=view.pt||'posts',following=S.users.filter(x=>x.subs.includes(u.id)).length;
  const hv=+localStorage.getItem('vx_hv_'+u.id)||0;
- const vcard=self?`<div class="subc" data-a="go" data-id="verify" role="button" aria-label="Subscriptions. Explore premium benefits"><span class="subc-i"><svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="#cfd3d9" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 22a14 14 0 0 1 24-8"/><path d="M34 7v7h-7"/><path d="M38 26a14 14 0 0 1-24 8"/><path d="M14 41v-7h7"/><text x="24" y="31" font-size="19" font-weight="700" text-anchor="middle" fill="#cfd3d9" stroke="none" font-family="Arial,sans-serif">$</text></svg></span><span class="subc-d"></span><span class="subc-t"><b>Subscriptions</b><small>Explore premium benefits</small></span><svg class="subc-crown" viewBox="0 0 34 26" width="34" height="26"><defs><linearGradient id="gcr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6dd8b"/><stop offset="1" stop-color="#b8892b"/></linearGradient></defs><path d="M3 20L5.5 6l6.5 7L17 3l5 10 6.5-7L31 20z" fill="url(#gcr)"/><rect x="3" y="21" width="28" height="3.2" rx="1.2" fill="url(#gcr)"/></svg><svg class="subc-ch" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#e7e9ea" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></div>`:'';
+ const vcard=(self&&!hasBadge2(u))?`<div class="subc" data-a="go" data-id="verify" role="button" aria-label="Subscriptions. Explore premium benefits"><span class="subc-i"><svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="#cfd3d9" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 22a14 14 0 0 1 24-8"/><path d="M34 7v7h-7"/><path d="M38 26a14 14 0 0 1-24 8"/><path d="M14 41v-7h7"/><text x="24" y="31" font-size="19" font-weight="700" text-anchor="middle" fill="#cfd3d9" stroke="none" font-family="Arial,sans-serif">$</text></svg></span><span class="subc-d"></span><span class="subc-t"><b>Subscriptions</b><small>Explore premium benefits</small></span><svg class="subc-crown" viewBox="0 0 34 26" width="34" height="26"><defs><linearGradient id="gcr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6dd8b"/><stop offset="1" stop-color="#b8892b"/></linearGradient></defs><path d="M3 20L5.5 6l6.5 7L17 3l5 10 6.5-7L31 20z" fill="url(#gcr)"/><rect x="3" y="21" width="28" height="3.2" rx="1.2" fill="url(#gcr)"/></svg><svg class="subc-ch" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#e7e9ea" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></div>`:'';
  let ps;if(pt==='posts')ps=S.posts.filter(p=>p.uid===id&&!p.comm);else if(pt==='reposts')ps=S.posts.filter(p=>p.reposts.includes(id));else if(pt==='pins')ps=(u.pins||[]).map(P_).filter(x=>x&&x.uid===id);else if(pt==='saved'&&self)ps=S.posts.filter(p=>sv(u).includes(p.id));else ps=S.posts.filter(p=>p.likes.includes(id));
  ps=ps.slice().sort((a,b)=>b.ts-a.ts);const pinList=pt==='posts'?(u.pins||[]).map(P_).filter(x=>x&&x.uid===id):[];if(pinList.length)ps=ps.filter(p=>!pinList.includes(p));
  box.innerHTML=`<div class="hero" data-a="viewpic" data-id="${u.id}|c" ${u.cover?`style="background:url(${u.cover}) center/cover"`:''}></div><div class="ph"><div class="row" style="align-items:flex-end;justify-content:space-between"><span data-a="${liveOf(u.id)?'joinlive':'avatap'}" data-id="${liveOf(u.id)||u.id}" class="${liveOf(u.id)?'livering ':''}${(S.statuses||[]).some(x=>x.uid===u.id&&Date.now()-x.ts<864e5)?'string'+((S.statuses||[]).filter(x=>x.uid===u.id&&Date.now()-x.ts<864e5).every(x=>(x.views||[]).includes(sess.cur)||x.uid===sess.cur)?' seen':''):''}" style="display:inline-block;border-radius:50%">${avd(u,84)}${liveOf(u.id)?'<span class="livepill">LIVE</span>':''}</span><div class="row" style="padding-bottom:6px">${self?`<button class="ib" style="border:1px solid var(--bd)" data-a="profmenu" aria-label="More">${ic('more',20)}</button>${S.settings.boostOn?'<button class="btn blue sm" data-a="go" data-id="boost">Boost</button>':''}<button class="btn out sm" data-a="go" data-id="edit">Edit profile</button><button class="ib" data-a="go" data-id="settings">${ic('gear')}</button>`:`<button class="ib" style="border:1px solid var(--bd)" data-a="chat" data-id="${u.id}">${ic('mail',20)}</button><button class="ib" style="border:1px solid var(--bd)" data-a="giftto" data-id="${u.id}">${ic('gift',20)}</button><button class="btn ${sub?'out':''} sm" data-a="sub" data-id="${u.id}">${sub?'Subscribed':(u.reqs||[]).includes(sess.cur)?'Requested':isPriv(u)?'Request':'Subscribe'}</button><button class="ib" style="border:1px solid var(--bd)" data-a="uopts" data-id="${u.id}" aria-label="More">${ic('more',20)}</button>`}</div></div>
@@ -1860,7 +1865,7 @@ document.addEventListener('input',e=>{try{const s=e.target;if(s&&s.classList&&s.
 document.addEventListener('scroll',e=>{try{const c=e.target;if(c&&c.classList&&c.classList.contains('car')){const n=c.children.length,i=Math.max(0,Math.min(n-1,Math.round(c.scrollLeft/(c.clientWidth||1)))),cd=c.closest('.card');if(cd){[...cd.querySelectorAll('.cdots i')].forEach((d,k)=>d.classList.toggle('on',k===i));const ct=cd.querySelector('.ccnt');if(ct)ct.textContent=(i+1)+'/'+n}}}catch(x){}},true);
 /* ---------- full screen helpers ---------- */
 document.addEventListener('loadedmetadata',e=>{try{const v=e.target;if(v&&v.tagName==='VIDEO'&&v.closest&&v.closest('.card'))v.style.objectFit='contain'}catch(x){}},true);
-document.addEventListener('load',e=>{try{const v=e.target;if(v&&v.tagName==='IMG'&&v.classList&&v.classList.contains('mi')){v.style.objectFit='contain';const host=v.closest('.cs')||v.parentElement;if(host&&!host.querySelector(':scope>.mbk')){const d=document.createElement('div');d.className='mbk';d.style.backgroundImage='url("'+v.src+'")';host.insertBefore(d,host.firstChild)}}}catch(x){}},true);
+document.addEventListener('load',e=>{try{const v=e.target;if(v&&v.tagName==='IMG'&&v.classList&&v.classList.contains('mi')){v.style.objectFit='contain';const host=v.closest('.cs')||v.closest('.card');if(host&&!host.querySelector(':scope>.mbk')){const d=document.createElement('div');d.className='mbk';d.style.backgroundImage='url("'+v.src+'")';host.insertBefore(d,host.firstChild)}}}catch(x){}},true);
 A.fscr=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen({navigationUI:'hide'});if(view.n==='settings')render()}catch(e){toast('Your browser does not allow full screen here. Tap the browser menu, choose Add to Home screen, then open VELTEX from your home screen.')}};
 document.addEventListener('fullscreenchange',()=>{try{if(view.n==='settings')render()}catch(e){}});
 
@@ -2298,7 +2303,6 @@ A.xmasadm=adm(()=>{const s=S.settings.xmas;S.settings.xmas=(s===undefined)?true:
 /* swiping photos in a post never shows a black picture */
 document.addEventListener('scroll',e=>{try{const c=e.target;if(c&&c.classList&&c.classList.contains('car')){const i=Math.round(c.scrollLeft/Math.max(1,c.clientWidth)),s=c.children[i],im=s&&s.querySelector&&s.querySelector('img.mi');if(im&&(!im.getAttribute('src')||(im.complete&&im.naturalWidth===0))){im.removeAttribute('src');hydrate(s)}}}catch(x){}},true);
 document.addEventListener('error',e=>{try{const v=e.target;if(v&&v.tagName==='IMG'&&v.classList&&v.classList.contains('mi')&&!v._rt){v._rt=1;setTimeout(()=>{try{v.removeAttribute('src');hydrate(v.parentElement||v)}catch(x){}},1200)}}catch(x){}},true);
-(function(){try{const d=document.createElement('div');d.id='splash';d.innerHTML='<img src="'+LOGO+'" alt="">';document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}catch(e){}})();
 /* ---------- settings ---------- */
 const SET_T={acct:'Your account',ainfo:'Account information',sec:'Security and account access',priv:'Privacy and safety',noti:'Notifications',disp:'Display and sound',help:'Help Centre'};
 const pref=(u,k,d=true)=>u&&u.prefs&&u.prefs[k]!==undefined?u.prefs[k]:d;
